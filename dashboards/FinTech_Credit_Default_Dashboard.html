@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FinTech Credit Default Risk &amp; Portfolio Loss Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #0E1113;
+      --card: #161B1E;
+      --border: #263036;
+      --text: #EDF2F4;
+      --muted: #96A3AB;
+      --teal: #14B8A6;
+      --gold: #D4A373;
+      --coral: #E07A5F;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 {
+      font-size: 24px;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(20, 184, 166, 0.15);
+      color: var(--teal);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-l {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .kpi-v {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--teal);
+      margin: 6px 0 2px;
+    }
+    .kpi-d {
+      font-size: 12px;
+      color: var(--gold);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .sim {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .sim {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+    .row {
+      margin-bottom: 12px;
+    }
+    .row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .out-box {
+      background: #0E1113;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <div>
+        <h1>FinTech Credit Card Default &amp; Portfolio Loss Analytics</h1>
+        <div class="sub">UCI Credit Default Dataset (30,000 accounts | 180,000 monthly panel rows | 75/25 stratified split | Platt-calibrated EL = PD &times; LGD &times; EAD)</div>
+      </div>
+      <div class="badges">
+        <span class="badge">LightGBM AUC 0.7832</span>
+        <span class="badge">KS 0.4323</span>
+        <span class="badge">Gini 0.5663</span>
+        <span class="badge">Brier 0.1341</span>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-l">Portfolio Default Rate</div>
+        <div class="kpi-v">22.12%</div>
+        <div class="kpi-d">Calibrated mean PD 22.21% &middot; 2M+ rolls 71.3%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Scorecard ROC-AUC / KS</div>
+        <div class="kpi-v">0.7832</div>
+        <div class="kpi-d">KS = 0.4323 &middot; Gini = 0.5663 (n = 7,500)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Top-2 Decile Capture</div>
+        <div class="kpi-v">51.3%</div>
+        <div class="kpi-d">Decile-1 Lift: 3.19x (70.67% default rate)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Modeled Expected Loss</div>
+        <div class="kpi-v">NT$208.4M</div>
+        <div class="kpi-d">On NT$1,537.4M EAD (65% Basel LGD)</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Default Rate (%) by Credit Limit Tier</h3>
+        <div id="c1" style="height: 300px"></div>
+      </div>
+      <div class="card">
+        <h3>Risk Deciles: Default Rate &amp; Cumulative Capture</h3>
+        <div id="c2" style="height: 300px"></div>
+      </div>
+      <div class="card">
+        <h3>SHAP Top Behavioral Drivers of Default</h3>
+        <div id="c3" style="height: 300px"></div>
+      </div>
+      <div class="card">
+        <h3>6-Month Severe (2M+) Delinquency Trend</h3>
+        <div id="c4" style="height: 300px"></div>
+      </div>
+    </div>
+
+    <div class="sim">
+      <div>
+        <h3 style="margin-bottom: 12px">Basel Expected Loss &amp; Credit Line Cut Simulator</h3>
+        <div class="row">
+          <label>
+            <span>Freeze / Cut Exposure in Top Risk Deciles</span>
+            <strong id="v-d">Top 20%</strong>
+          </label>
+          <input id="in-d" type="range" min="1" max="5" value="2" oninput="simEL()" />
+        </div>
+        <div class="row">
+          <label>
+            <span>Exposure Reduction (%) on Flagged Accounts</span>
+            <strong id="v-cut">40%</strong>
+          </label>
+          <input id="in-cut" type="range" min="10" max="80" value="40" oninput="simEL()" />
+        </div>
+        <div class="row">
+          <label>
+            <span>Unsecured LGD Assumption (%)</span>
+            <strong id="v-lgd">65%</strong>
+          </label>
+          <input id="in-lgd" type="range" min="40" max="85" value="65" oninput="simEL()" />
+        </div>
+      </div>
+      <div class="out-box">
+        <div style="font-size: 12px; color: var(--muted)">ESTIMATED EXPECTED LOSS SAVED (PORTFOLIO-WIDE)</div>
+        <div id="el-save" style="font-size: 32px; font-weight: 700; color: var(--teal)">NT$0.0M</div>
+        <div id="el-det" style="font-size: 13px; color: var(--gold)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const baseLayout = {
+      paper_bgcolor: '#161B1E',
+      plot_bgcolor: '#161B1E',
+      font: { color: '#EDF2F4', size: 11 },
+      margin: { l: 48, r: 20, t: 15, b: 40 },
+      xaxis: { gridcolor: '#263036' },
+      yaxis: { gridcolor: '#263036' },
+      legend: { orientation: 'h', y: 1.12 }
+    };
+
+    Plotly.newPlot(
+      'c1',
+      [
+        {
+          x: ['1. <= NT$50K', '2. NT$50K-100K', '3. NT$100K-200K', '4. NT$200K-350K', '5. > NT$350K'],
+          y: [31.79, 25.8, 19.48, 15.47, 13.35],
+          type: 'bar',
+          marker: { color: '#14B8A6' }
+        }
+      ],
+      baseLayout,
+      { responsive: true }
+    );
+
+    const decD = [
+      { decile: 'D1', accounts: 750, default_rate: 0.706667, avg_pd: 0.697982, ead_m: 50.51, exp_loss_m: 22.52, defaults: 530, default_rate_pct: 70.67, lift: 3.19, cum_default_capture_pct: 31.9 },
+      { decile: 'D2', accounts: 750, default_rate: 0.428, avg_pd: 0.431524, ead_m: 22.39, exp_loss_m: 6.35, defaults: 321, default_rate_pct: 42.8, lift: 1.93, cum_default_capture_pct: 51.3 },
+      { decile: 'D3', accounts: 750, default_rate: 0.261333, avg_pd: 0.280688, ead_m: 23.24, exp_loss_m: 4.19, defaults: 196, default_rate_pct: 26.13, lift: 1.18, cum_default_capture_pct: 63.1 },
+      { decile: 'D4', accounts: 750, default_rate: 0.182667, avg_pd: 0.204931, ead_m: 32.12, exp_loss_m: 4.26, defaults: 137, default_rate_pct: 18.27, lift: 0.83, cum_default_capture_pct: 71.4 },
+      { decile: 'D5', accounts: 750, default_rate: 0.174667, avg_pd: 0.166724, ead_m: 31.52, exp_loss_m: 3.41, defaults: 131, default_rate_pct: 17.47, lift: 0.79, cum_default_capture_pct: 79.3 },
+      { decile: 'D6', accounts: 750, default_rate: 0.156, avg_pd: 0.140638, ead_m: 38.84, exp_loss_m: 3.53, defaults: 117, default_rate_pct: 15.6, lift: 0.71, cum_default_capture_pct: 86.3 },
+      { decile: 'D7', accounts: 750, default_rate: 0.102667, avg_pd: 0.115918, ead_m: 42.84, exp_loss_m: 3.23, defaults: 77, default_rate_pct: 10.27, lift: 0.46, cum_default_capture_pct: 91.0 },
+      { decile: 'D8', accounts: 750, default_rate: 0.094667, avg_pd: 0.090498, ead_m: 47.03, exp_loss_m: 2.78, defaults: 71, default_rate_pct: 9.47, lift: 0.43, cum_default_capture_pct: 95.2 },
+      { decile: 'D9', accounts: 750, default_rate: 0.06, avg_pd: 0.067064, ead_m: 48.96, exp_loss_m: 2.14, defaults: 45, default_rate_pct: 6.0, lift: 0.27, cum_default_capture_pct: 98.0 },
+      { decile: 'D10', accounts: 750, default_rate: 0.045333, avg_pd: 0.043816, ead_m: 50.27, exp_loss_m: 1.41, defaults: 34, default_rate_pct: 4.53, lift: 0.2, cum_default_capture_pct: 100.0 }
+    ];
+
+    Plotly.newPlot(
+      'c2',
+      [
+        {
+          x: decD.map((d) => d.decile),
+          y: decD.map((d) => d.default_rate_pct),
+          name: 'Default %',
+          type: 'bar',
+          marker: { color: '#E07A5F' }
+        },
+        {
+          x: decD.map((d) => d.decile),
+          y: decD.map((d) => d.cum_default_capture_pct),
+          name: 'Cum Capture %',
+          yaxis: 'y2',
+          mode: 'lines+markers',
+          line: { color: '#14B8A6', width: 2.5 }
+        }
+      ],
+      {
+        ...baseLayout,
+        yaxis2: { overlaying: 'y', side: 'right', gridcolor: 'rgba(0,0,0,0)' }
+      },
+      { responsive: true }
+    );
+
+    Plotly.newPlot(
+      'c3',
+      [
+        {
+          y: ['bill_trend', 'avg_pay_6m', 'PAY_AMT2', 'months_severe_delinq_6m', 'LIMIT_BAL', 'util_m1', 'PAY_1', 'max_delinq_6m'],
+          x: [0.0752, 0.076, 0.0789, 0.0802, 0.0944, 0.1266, 0.204, 0.4447],
+          type: 'bar',
+          orientation: 'h',
+          marker: { color: '#14B8A6' }
+        }
+      ],
+      { ...baseLayout, margin: { l: 150, r: 20, t: 15, b: 35 } },
+      { responsive: true }
+    );
+
+    Plotly.newPlot(
+      'c4',
+      [
+        {
+          x: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'],
+          y: [10.26, 9.89, 11.69, 14.03, 14.7, 10.43],
+          mode: 'lines+markers',
+          line: { color: '#D4A373', width: 3 }
+        }
+      ],
+      baseLayout,
+      { responsive: true }
+    );
+
+    function simEL() {
+      const k = parseInt(document.getElementById('in-d').value, 10);
+      const cut = parseInt(document.getElementById('in-cut').value, 10) / 100;
+      const lgd = parseInt(document.getElementById('in-lgd').value, 10) / 100;
+      document.getElementById('v-d').textContent = 'Top ' + k * 10 + '%';
+      document.getElementById('v-cut').textContent = (cut * 100).toFixed(0) + '%';
+      document.getElementById('v-lgd').textContent = (lgd * 100).toFixed(0) + '%';
+
+      let saved = 0;
+      let cap = 0;
+      for (let i = 0; i < k; i++) {
+        saved += decD[i].exp_loss_m * 4 * (lgd / 0.65) * cut;
+        cap = decD[i].cum_default_capture_pct;
+      }
+      document.getElementById('el-save').textContent = 'NT$' + saved.toFixed(1) + 'M';
+      document.getElementById('el-det').textContent =
+        `Covers ${cap.toFixed(1)}% of portfolio defaults while touching only ${k * 10}% of accounts.`;
+    }
+    simEL();
+  </script>
+</body>
+</html>
